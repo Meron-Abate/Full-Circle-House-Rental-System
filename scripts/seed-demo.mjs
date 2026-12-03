@@ -219,6 +219,14 @@ async function main() {
       advance: s.advance,
       additionalChargesNote: 'Sample: service and utility charges are shown here when they are confirmed.',
       rentalRequirements: 'Sample: identity documents and a completed application.',
+      neighbourhoodNotes:
+        `Sample: a quiet residential street in ${s.neighborhood}, close to shops and public transport.`,
+      nearbyPlaces: [
+        { kind: 'SCHOOL', name: 'Sample primary school', distanceM: 600 },
+        { kind: 'HEALTH', name: 'Sample health centre', distanceM: 1200 },
+        { kind: 'MARKET', name: 'Sample local market', distanceM: 400 },
+        { kind: 'TRANSPORT', name: 'Sample bus stop', distanceM: 150 },
+      ],
       waterAvailable: s.utilities.water,
       electricityAvailable: s.utilities.electricity,
       internetAvailable: s.utilities.internet,

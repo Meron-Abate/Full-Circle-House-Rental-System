@@ -75,6 +75,28 @@ export class LocationDto {
   longitude?: number;
 }
 
+export const NEARBY_KINDS = ['SCHOOL', 'HEALTH', 'MARKET', 'TRANSPORT', 'FACILITY'] as const;
+
+export class NearbyPlaceDto {
+  @ApiProperty({ enum: NEARBY_KINDS })
+  @IsIn(NEARBY_KINDS)
+  kind!: (typeof NEARBY_KINDS)[number];
+
+  @ApiProperty({ example: 'Bole International Primary School' })
+  @Transform(trim)
+  @IsString()
+  @Length(2, 120)
+  name!: string;
+
+  @ApiPropertyOptional({ example: 800, description: 'Approximate distance in metres' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(50000)
+  distanceM?: number;
+}
+
 export class CreatePropertyDto {
   @ApiProperty({ example: 'Bright two-bedroom near Bole Road' })
   @Transform(trim)
@@ -139,6 +161,21 @@ export class CreatePropertyDto {
   @IsString()
   @MaxLength(2000)
   rentalRequirements?: string;
+
+  @ApiPropertyOptional({ description: 'About the area: character, safety, noise, transport' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(2000)
+  neighbourhoodNotes?: string;
+
+  @ApiPropertyOptional({ type: [NearbyPlaceDto] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => NearbyPlaceDto)
+  nearbyPlaces?: NearbyPlaceDto[];
 
   @ApiPropertyOptional({ default: false })
   @IsOptional()
@@ -257,6 +294,21 @@ export class UpdatePropertyDto {
   @IsString()
   @MaxLength(2000)
   rentalRequirements?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(2000)
+  neighbourhoodNotes?: string;
+
+  @ApiPropertyOptional({ type: [NearbyPlaceDto] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => NearbyPlaceDto)
+  nearbyPlaces?: NearbyPlaceDto[];
 
   @ApiPropertyOptional()
   @IsOptional()

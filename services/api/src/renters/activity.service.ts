@@ -57,6 +57,14 @@ export class ActivityService {
     }
   }
 
+  /** The team must be able to reach the renter, so enquiries and applications need a mobile number. */
+  private async requireContactPhone(userId: string): Promise<void> {
+    const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { phone: true } });
+    if (!u?.phone) {
+      throw new BadRequestException('Add a mobile number to your account before sending a request');
+    }
+  }
+
   private async requireApprovedProperty(propertyId: string) {
     const p = await this.prisma.property.findUnique({ where: { id: propertyId }, include: PROPERTY_INCLUDE });
     if (!p || p.status !== 'APPROVED') throw new NotFoundException('Property not found');
@@ -122,6 +130,7 @@ export class ActivityService {
 
   async createInquiry(user: AuthenticatedUser, propertyId: string, dto: InquiryDto, ip?: string) {
     this.requireConfirmed(user);
+    await this.requireContactPhone(user.id);
     const scope = 'activity-per-day';
     await this.rateLimit.assertNotLimited(scope, user.id, ACTIVITY_LIMIT_PER_DAY);
     await this.rateLimit.hit(scope, user.id, DAY_SECONDS);
@@ -206,6 +215,7 @@ export class ActivityService {
 
   async apply(user: AuthenticatedUser, propertyId: string, dto: MessageDto, ip?: string) {
     this.requireConfirmed(user);
+    await this.requireContactPhone(user.id);
     const scope = 'activity-per-day';
     await this.rateLimit.assertNotLimited(scope, user.id, ACTIVITY_LIMIT_PER_DAY);
     await this.rateLimit.hit(scope, user.id, DAY_SECONDS);

@@ -68,6 +68,20 @@ export type PropertyRecord = Prisma.PropertyGetPayload<{ include: typeof PROPERT
 
 export type Viewer = AuthenticatedUser | null;
 
+export interface NearbyPlaceView {
+  kind: string;
+  name: string;
+  distanceM?: number | null;
+}
+
+/** Stores nearby places as plain JSON, dropping any undefined distance. */
+function nearbyJson(
+  list: { kind: string; name: string; distanceM?: number }[] | undefined,
+): Prisma.InputJsonValue | undefined {
+  if (!list) return undefined;
+  return list.map((p) => ({ kind: p.kind, name: p.name, distanceM: p.distanceM ?? null }));
+}
+
 export interface PropertyView {
   id: string;
   reference: string;
@@ -83,6 +97,8 @@ export interface PropertyView {
   advance: string;
   additionalChargesNote: string | null;
   rentalRequirements: string | null;
+  neighbourhoodNotes: string | null;
+  nearbyPlaces: NearbyPlaceView[];
   utilities: { water: boolean; electricity: boolean; internet: boolean; parking: boolean };
   isAvailable: boolean;
   availableFrom: string | null;
@@ -160,6 +176,8 @@ export class PropertiesService {
       advance: formatMinorAsEtb(p.advanceMinor),
       additionalChargesNote: p.additionalChargesNote,
       rentalRequirements: p.rentalRequirements,
+      neighbourhoodNotes: p.neighbourhoodNotes,
+      nearbyPlaces: (p.nearbyPlaces as NearbyPlaceView[] | null) ?? [],
       utilities: {
         water: p.waterAvailable,
         electricity: p.electricityAvailable,
@@ -355,6 +373,8 @@ export class PropertiesService {
           advanceMinor: advance,
           additionalChargesNote: dto.additionalChargesNote ?? null,
           rentalRequirements: dto.rentalRequirements ?? null,
+          neighbourhoodNotes: dto.neighbourhoodNotes ?? null,
+          nearbyPlaces: nearbyJson(dto.nearbyPlaces) ?? [],
           waterAvailable: dto.waterAvailable ?? false,
           electricityAvailable: dto.electricityAvailable ?? false,
           internetAvailable: dto.internetAvailable ?? false,
@@ -432,6 +452,8 @@ export class PropertiesService {
           ? { additionalChargesNote: dto.additionalChargesNote }
           : {}),
         ...(dto.rentalRequirements !== undefined ? { rentalRequirements: dto.rentalRequirements } : {}),
+        ...(dto.neighbourhoodNotes !== undefined ? { neighbourhoodNotes: dto.neighbourhoodNotes } : {}),
+        ...(dto.nearbyPlaces !== undefined ? { nearbyPlaces: nearbyJson(dto.nearbyPlaces) ?? [] } : {}),
         ...(dto.waterAvailable !== undefined ? { waterAvailable: dto.waterAvailable } : {}),
         ...(dto.electricityAvailable !== undefined ? { electricityAvailable: dto.electricityAvailable } : {}),
         ...(dto.internetAvailable !== undefined ? { internetAvailable: dto.internetAvailable } : {}),

@@ -256,15 +256,33 @@ describe('requesting a viewing', () => {
     );
   });
 
-  test('an unconfirmed account cannot request a viewing', async () => {
+  test('a request needs a mobile number on the account', async () => {
     const reg = await call('POST', '/auth/register', {
-      body: { email: uniqueEmail('unc'), password: PASSWORD, fullName: 'Not Yet', accountType: 'RENTER' },
+      body: { email: uniqueEmail('nophone'), password: PASSWORD, fullName: 'No Phone', accountType: 'RENTER' },
     });
     const res = await call('POST', `/properties/${home.id}/viewings`, {
       token: reg.body.accessToken,
       body: { from: hoursFromNow(24), to: hoursFromNow(48) },
     });
-    assert.equal(res.status, 403);
+    assert.equal(res.status, 400);
+    assert.match(res.body.message, /mobile number/);
+  });
+
+  test('an account that has not confirmed its email can request a viewing once it has a phone', async () => {
+    const reg = await call('POST', '/auth/register', {
+      body: {
+        email: uniqueEmail('unc'),
+        password: PASSWORD,
+        fullName: 'Not Yet',
+        accountType: 'RENTER',
+        phone: uniquePhone(),
+      },
+    });
+    const res = await call('POST', `/properties/${home.id}/viewings`, {
+      token: reg.body.accessToken,
+      body: { from: hoursFromNow(24), to: hoursFromNow(48) },
+    });
+    assert.equal(res.status, 201);
   });
 
   test("the team sees the renter's contact details; the renter cannot open the team queue", async () => {

@@ -14,6 +14,8 @@ export interface PropertyApi {
   advance: string;
   additionalChargesNote: string | null;
   rentalRequirements: string | null;
+  neighbourhoodNotes: string | null;
+  nearbyPlaces: NearbyPlace[];
   utilities: { water: boolean; electricity: boolean; internet: boolean; parking: boolean };
   isAvailable: boolean;
   availableFrom: string | null;
@@ -38,6 +40,22 @@ export interface PropertyApi {
     url: string;
   }[];
 }
+
+export type NearbyKind = 'SCHOOL' | 'HEALTH' | 'MARKET' | 'TRANSPORT' | 'FACILITY';
+
+export interface NearbyPlace {
+  kind: NearbyKind;
+  name: string;
+  distanceM: number | null;
+}
+
+export const NEARBY_KIND_LABEL: Record<NearbyKind, string> = {
+  SCHOOL: 'School',
+  HEALTH: 'Health',
+  MARKET: 'Market',
+  TRANSPORT: 'Transport',
+  FACILITY: 'Facility',
+};
 
 export interface PropertyListing extends PropertyApi {
   typeLabel: string;

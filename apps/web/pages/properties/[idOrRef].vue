@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PropertyApi } from '~/types/property';
+import { NEARBY_KIND_LABEL } from '~/types/property';
 
 const route = useRoute();
 const { apiBase, mediaUrl, errorMessage } = useApi();
@@ -271,6 +272,35 @@ async function share() {
               <p class="mt-3 text-sm leading-relaxed whitespace-pre-line text-stone-700">
                 {{ home.additionalChargesNote }}
               </p>
+            </div>
+          </section>
+
+          <section
+            v-if="home.neighbourhoodNotes || home.nearbyPlaces.length"
+            class="card space-y-5 p-6"
+            aria-labelledby="around-title"
+          >
+            <h2 id="around-title" class="text-2xl">Around the home</h2>
+            <p v-if="home.neighbourhoodNotes" class="text-sm leading-relaxed whitespace-pre-line text-stone-700">
+              {{ home.neighbourhoodNotes }}
+            </p>
+            <div v-if="home.nearbyPlaces.length">
+              <h3 class="text-sm font-semibold text-ink-700">Nearby</h3>
+              <ul class="mt-3 divide-y divide-stone-100 text-sm">
+                <li
+                  v-for="(n, i) in home.nearbyPlaces"
+                  :key="i"
+                  class="flex items-center justify-between gap-4 py-2.5"
+                >
+                  <span>
+                    <span class="font-semibold text-stone-900">{{ n.name }}</span>
+                    <span class="ml-2 text-xs text-stone-500">{{ NEARBY_KIND_LABEL[n.kind] }}</span>
+                  </span>
+                  <span v-if="n.distanceM != null" class="whitespace-nowrap text-stone-600">
+                    {{ n.distanceM >= 1000 ? (n.distanceM / 1000).toFixed(1) + ' km' : n.distanceM + ' m' }}
+                  </span>
+                </li>
+              </ul>
             </div>
           </section>
 

@@ -206,6 +206,8 @@ model Property {
   advanceMinor          Int            @default(0)
   additionalChargesNote String?        @db.VarChar(1000)
   rentalRequirements    String?        @db.VarChar(2000)
+  neighbourhoodNotes    String?        @db.VarChar(2000)
+  nearbyPlaces          Json?
   waterAvailable        Boolean        @default(false)
   electricityAvailable  Boolean        @default(false)
   internetAvailable     Boolean        @default(false)

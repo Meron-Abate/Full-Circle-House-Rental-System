@@ -5,7 +5,6 @@ const route = useRoute();
 
 const items = [
   { to: '/dashboard', label: 'Overview', icon: 'M4 12 12 4l8 8M6 10.5V20h12v-9.5' },
-  { to: '/dashboard/passport', label: 'My passport', icon: 'M6 3h9l4 4v14H6V3Zm9 0v4h4M9 13h6M9 17h4' },
   {
     to: '/dashboard/matches',
     label: 'Matched homes',

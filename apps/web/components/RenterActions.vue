@@ -10,6 +10,7 @@ const route = useRoute();
 
 const isRenter = computed(() => (user.value?.roles ?? []).includes('RENTER'));
 const confirmed = computed(() => user.value?.status === 'ACTIVE');
+const hasPhone = computed(() => !!user.value?.phone);
 const signInTo = computed(() => ({ path: '/login', query: { redirect: route.fullPath } }));
 
 /* ---- saved state ---- */
@@ -148,7 +149,7 @@ onMounted(loadSaved);
         class="rounded-2xl border border-terra-500/30 bg-terra-500/5 p-4 text-sm text-stone-700"
       >
         <p class="font-semibold text-stone-900">Confirm your email to continue</p>
-        <p class="mt-1">We need a confirmed email before you can ask about a home or apply.</p>
+        <p class="mt-1">We need a confirmed email before you can send an enquiry or request a review.</p>
         <NuxtLink to="/account" class="mt-2 inline-block font-semibold text-brand-700 hover:underline"
           >Go to account →</NuxtLink
         >
@@ -164,7 +165,18 @@ onMounted(loadSaved);
         {{ saved ? '★ Saved' : '☆ Save this home' }}
       </button>
 
-      <div v-if="confirmed" class="space-y-4 rounded-2xl border border-stone-200 bg-white p-4">
+      <div
+        v-if="!hasPhone"
+        class="rounded-2xl bg-sand-100 p-4 text-sm text-stone-700"
+      >
+        <p class="font-semibold text-stone-900">Add a mobile number to send requests</p>
+        <p class="mt-1">The team needs a way to reach you about viewings and reviews.</p>
+        <NuxtLink to="/account" class="mt-2 inline-block font-semibold text-brand-700 hover:underline"
+          >Add it on your account →</NuxtLink
+        >
+      </div>
+
+      <div class="space-y-4 rounded-2xl border border-stone-200 bg-white p-4">
         <div v-if="isAvailable" class="space-y-3">
           <p class="font-semibold text-stone-900">Ask to see this home</p>
           <div class="grid grid-cols-2 gap-2">
@@ -183,7 +195,12 @@ onMounted(loadSaved);
             placeholder="Anything we should know (optional)"
             aria-label="Viewing note"
           />
-          <button type="button" class="btn-primary w-full" :disabled="viewBusy" @click="requestViewing">
+          <button
+            type="button"
+            class="btn-primary w-full"
+            :disabled="viewBusy || !hasPhone"
+            @click="requestViewing"
+          >
             {{ viewBusy ? 'Sending…' : 'Request a viewing' }}
           </button>
           <p class="text-xs text-stone-500">
@@ -191,7 +208,7 @@ onMounted(loadSaved);
           </p>
         </div>
 
-        <div>
+        <div v-if="confirmed">
           <label class="label" :for="`enquiry-${propertyId}`">Ask about this home</label>
           <textarea
             :id="`enquiry-${propertyId}`"
@@ -204,21 +221,22 @@ onMounted(loadSaved);
           <button
             type="button"
             class="btn-secondary mt-2 w-full"
-            :disabled="enquiryBusy"
+            :disabled="enquiryBusy || !hasPhone"
             @click="sendEnquiry"
           >
             {{ enquiryBusy ? 'Sending…' : 'Send enquiry' }}
           </button>
         </div>
 
-        <div class="border-t border-stone-100 pt-4">
+        <div v-if="confirmed" class="border-t border-stone-100 pt-4">
           <p v-if="applied" class="text-sm font-semibold text-brand-800">✓ You have applied for this home</p>
           <template v-else-if="isAvailable">
-            <button v-if="!applyOpen" type="button" class="btn-primary w-full" @click="applyOpen = true">
-              Apply for this home
+            <button v-if="!applyOpen" type="button" class="btn-primary w-full" :disabled="!hasPhone" @click="applyOpen = true">
+              Request review
             </button>
             <div v-else class="space-y-3">
               <label class="label" :for="`apply-${propertyId}`">A note for the team (optional)</label>
+              <p class="text-xs text-stone-500">The team reviews your request and contacts you at the phone number on your account.</p>
               <textarea
                 :id="`apply-${propertyId}`"
                 v-model="applyNote"
@@ -229,7 +247,7 @@ onMounted(loadSaved);
               />
               <div class="flex gap-2">
                 <button type="button" class="btn-primary flex-1" :disabled="applyBusy" @click="apply">
-                  {{ applyBusy ? 'Sending…' : 'Submit application' }}
+                  {{ applyBusy ? 'Sending…' : 'Send request' }}
                 </button>
                 <button type="button" class="btn-secondary" @click="applyOpen = false">Cancel</button>
               </div>

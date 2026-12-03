@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import type { AmenityOption, PropertyApi } from '~/types/property';
+import type { AmenityOption, NearbyKind, PropertyApi } from '~/types/property';
+import { NEARBY_KIND_LABEL } from '~/types/property';
 import { FURNISHING_LABEL, PROPERTY_TYPE_LABEL } from '~/composables/useFormat';
+
+interface NearbyRow {
+  kind: NearbyKind;
+  name: string;
+  distance: string;
+}
 
 /** One form for creating and editing a listing. Emits the same payload shape the API accepts. */
 const props = defineProps<{ initial?: PropertyApi | null; busy?: boolean; submitLabel: string }>();
@@ -33,7 +40,17 @@ const form = reactive({
   latitude: '',
   longitude: '',
   amenities: [] as string[],
+  neighbourhoodNotes: '',
+  nearby: [] as NearbyRow[],
 });
+
+function addNearby() {
+  form.nearby.push({ kind: 'SCHOOL', name: '', distance: '' });
+}
+
+function removeNearby(i: number) {
+  form.nearby.splice(i, 1);
+}
 
 function load(p: PropertyApi | null | undefined) {
   if (!p) return;
@@ -61,6 +78,12 @@ function load(p: PropertyApi | null | undefined) {
     latitude: p.location?.latitude != null ? String(p.location.latitude) : '',
     longitude: p.location?.longitude != null ? String(p.location.longitude) : '',
     amenities: p.amenities.map((a) => a.key),
+    neighbourhoodNotes: p.neighbourhoodNotes ?? '',
+    nearby: p.nearbyPlaces.map((n) => ({
+      kind: n.kind,
+      name: n.name,
+      distance: n.distanceM != null ? String(n.distanceM) : '',
+    })),
   });
 }
 
@@ -80,6 +103,10 @@ function validate(): boolean {
   if (!money.test(form.monthlyRent)) e.push('Monthly rent must be an amount in ETB, e.g. 15000');
   if (form.advance && !money.test(form.advance)) e.push('Advance must be an amount in ETB, e.g. 30000');
   if (form.neighborhood.trim().length < 2) e.push('Neighbourhood is required');
+  for (const row of form.nearby) {
+    if (row.name.trim().length < 2) e.push('Every nearby place needs a name');
+    if (row.distance && !/^\d{1,5}$/.test(row.distance)) e.push('Nearby distances are in metres, e.g. 800');
+  }
   if (form.city.trim().length < 2) e.push('City is required');
   if (form.latitude && (Number(form.latitude) < -90 || Number(form.latitude) > 90))
     e.push('Latitude must be between -90 and 90');
@@ -118,6 +145,14 @@ function submit() {
       longitude: num(form.longitude),
     },
     amenityKeys: form.amenities,
+    neighbourhoodNotes: form.neighbourhoodNotes.trim() || undefined,
+    nearbyPlaces: form.nearby
+      .filter((row) => row.name.trim().length >= 2)
+      .map((row) => ({
+        kind: row.kind,
+        name: row.name.trim(),
+        distanceM: row.distance ? Number(row.distance) : undefined,
+      })),
   });
 }
 </script>
@@ -232,6 +267,39 @@ function submit() {
       <p class="text-xs text-stone-500 sm:col-span-2">
         Coordinates place the home on the map. The exact address is kept private until a viewing is arranged.
       </p>
+    </fieldset>
+
+    <fieldset class="card space-y-5 p-6">
+      <legend class="eyebrow mb-2">Around the home</legend>
+      <div>
+        <label class="label" for="l-nbnotes">About the neighbourhood</label>
+        <textarea
+          id="l-nbnotes"
+          v-model="form.neighbourhoodNotes"
+          rows="3"
+          maxlength="2000"
+          class="input"
+          placeholder="Quiet street, close to the main road, active market on weekends"
+        />
+      </div>
+      <div class="space-y-3">
+        <p class="text-sm font-semibold text-ink-700">Nearby schools, health, markets and transport</p>
+        <div v-for="(row, i) in form.nearby" :key="i" class="grid gap-2 sm:grid-cols-[10rem_1fr_8rem_auto]">
+          <select v-model="row.kind" class="input" :aria-label="`Place ${i + 1} type`">
+            <option v-for="(label, key) in NEARBY_KIND_LABEL" :key="key" :value="key">{{ label }}</option>
+          </select>
+          <input v-model="row.name" class="input" placeholder="Name" :aria-label="`Place ${i + 1} name`" />
+          <input
+            v-model="row.distance"
+            inputmode="numeric"
+            class="input"
+            placeholder="Metres"
+            :aria-label="`Place ${i + 1} distance in metres`"
+          />
+          <button type="button" class="btn-secondary" @click="removeNearby(i)">Remove</button>
+        </div>
+        <button type="button" class="btn-secondary" @click="addNearby">Add a nearby place</button>
+      </div>
     </fieldset>
 
     <fieldset class="card space-y-4 p-6">

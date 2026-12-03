@@ -48,9 +48,21 @@ export class ViewingsService {
     private readonly audit: AuditService,
   ) {}
 
+  /**
+   * Viewing requests are open to unverified accounts for now (email verification is not yet
+   * enforced for viewings). Suspended accounts are still refused.
+   */
   private requireConfirmed(user: AuthenticatedUser): void {
-    if (user.status !== 'ACTIVE') {
-      throw new ForbiddenException('Confirm your email before requesting a viewing');
+    if (user.status === 'SUSPENDED') {
+      throw new ForbiddenException('Your account cannot request viewings');
+    }
+  }
+
+  /** The team needs a way to reach the renter, so a request needs a mobile number on the account. */
+  private async requireContactPhone(userId: string): Promise<void> {
+    const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { phone: true } });
+    if (!u?.phone) {
+      throw new BadRequestException('Add a mobile number to your account before sending a request');
     }
   }
 
@@ -64,6 +76,7 @@ export class ViewingsService {
 
   async request(user: AuthenticatedUser, propertyId: string, dto: RequestViewingDto, ip?: string) {
     this.requireConfirmed(user);
+    await this.requireContactPhone(user.id);
     const property = await this.prisma.property.findUnique({
       where: { id: propertyId },
       select: { status: true, isAvailable: true },

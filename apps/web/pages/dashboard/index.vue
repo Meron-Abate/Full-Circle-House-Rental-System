@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ApplicationRow, MatchResponse, PassportSummary } from '~/types/renter';
+import type { ApplicationRow, MatchResponse } from '~/types/renter';
 import type { Paginated } from '~/types/property';
 
 definePageMeta({ layout: 'portal' });
@@ -8,13 +8,12 @@ useSeoMeta({ title: 'Your overview' });
 const { ready } = useRequireSignIn();
 
 const { data, loading, error, reload, start } = usePortalData(async (authed) => {
-  const [passport, applications, saved, matches] = await Promise.all([
-    authed<PassportSummary>('/renters/me/passport'),
+  const [applications, saved, matches] = await Promise.all([
     authed<Paginated<ApplicationRow>>('/renters/me/applications?pageSize=5'),
     authed<Paginated<unknown>>('/renters/me/saved?pageSize=1'),
     authed<MatchResponse>('/renters/me/matches?limit=3'),
   ]);
-  return { passport, applications, savedCount: saved.total, matches };
+  return { applications, savedCount: saved.total, matches };
 });
 
 watch(ready, (r) => r && start(), { immediate: true });
@@ -23,42 +22,6 @@ const OPEN = ['SUBMITTED', 'UNDER_REVIEW', 'INFO_REQUESTED'];
 const openCount = computed(
   () => data.value?.applications.items.filter((a) => OPEN.includes(a.status)).length ?? 0,
 );
-
-/** One clear next step, chosen from the real state of the account. */
-const nextStep = computed(() => {
-  const d = data.value;
-  if (!d) return null;
-  if (!d.passport.completeness.complete) {
-    return {
-      title: 'Finish your passport',
-      body: `Still to add: ${d.passport.completeness.missing.join(', ')}.`,
-      to: '/dashboard/passport',
-      cta: 'Complete passport',
-    };
-  }
-  if (d.passport.documents.some((doc) => doc.status === 'REJECTED')) {
-    return {
-      title: 'Replace a document',
-      body: 'One of your documents needs replacing before it can be used.',
-      to: '/dashboard/passport',
-      cta: 'Open documents',
-    };
-  }
-  if (d.applications.items.some((a) => a.status === 'INFO_REQUESTED')) {
-    return {
-      title: 'Reply to a request',
-      body: 'The team has asked for more information about one of your applications.',
-      to: '/dashboard/applications',
-      cta: 'View applications',
-    };
-  }
-  return {
-    title: 'Look at your matches',
-    body: 'Homes that fit what you told us, best match first.',
-    to: '/dashboard/matches',
-    cta: 'See matches',
-  };
-});
 </script>
 
 <template>
@@ -80,28 +43,7 @@ const nextStep = computed(() => {
       <h1 class="mt-2 text-4xl">Welcome back</h1>
     </header>
 
-    <section
-      v-if="nextStep"
-      class="card flex flex-col gap-4 border-brand-200 bg-brand-50/60 p-6 sm:flex-row sm:items-center sm:justify-between"
-    >
-      <div>
-        <p class="font-semibold text-brand-900">{{ nextStep.title }}</p>
-        <p class="mt-1 text-sm text-brand-900/80">{{ nextStep.body }}</p>
-      </div>
-      <NuxtLink :to="nextStep.to" class="btn-primary shrink-0">{{ nextStep.cta }}</NuxtLink>
-    </section>
-
-    <section class="grid gap-4 md:grid-cols-3" aria-label="Summary">
-      <div class="card p-5">
-        <p class="text-sm text-stone-500">Passport</p>
-        <p class="mt-2 font-display text-3xl">{{ data.passport.completeness.percent }}%</p>
-        <div class="mt-3 h-2 overflow-hidden rounded-full bg-stone-100">
-          <div
-            class="h-full rounded-full bg-brand-600 transition-all"
-            :style="{ width: data.passport.completeness.percent + '%' }"
-          />
-        </div>
-      </div>
+    <section class="grid gap-4 md:grid-cols-2" aria-label="Summary">
       <div class="card p-5">
         <p class="text-sm text-stone-500">Open applications</p>
         <p class="mt-2 font-display text-3xl">{{ openCount }}</p>
