@@ -1,0 +1,96 @@
+name: home-rental
+
+# Local development stack.
+# Full stack:   docker compose up -d --build
+# Infra only:   docker compose up -d postgres redis   (run apps with npm scripts)
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: hrp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hrp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hrp_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-hrp}
+    ports:
+      - '${POSTGRES_PORT:-5434}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-hrp} -d ${POSTGRES_DB:-hrp}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: hrp-redis
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '${REDIS_PORT:-16379}:6379'
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    container_name: hrp-api
+    restart: unless-stopped
+    profiles: ['full']
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hrp}:${POSTGRES_PASSWORD:-hrp_dev_password}@postgres:5432/${POSTGRES_DB:-hrp}?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - '${API_PORT:-3000}:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: services/worker/Dockerfile
+    container_name: hrp-worker
+    restart: unless-stopped
+    profiles: ['full']
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hrp}:${POSTGRES_PASSWORD:-hrp_dev_password}@postgres:5432/${POSTGRES_DB:-hrp}?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: hrp-web
+    restart: unless-stopped
+    profiles: ['full']
+    env_file: .env
+    environment:
+      NUXT_PUBLIC_API_BASE: http://localhost:${API_PORT:-3000}/api/v1
+    ports:
+      - '${WEB_PORT:-3001}:3000'
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  redisdata:

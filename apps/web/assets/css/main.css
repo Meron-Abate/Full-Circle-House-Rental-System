@@ -1,0 +1,137 @@
+@import 'tailwindcss';
+
+/*
+ * Design system: warm terracotta and sand.
+ * Flat surfaces, no shadows, no decorative effects. Hierarchy comes from size, weight and colour.
+ */
+@theme {
+  --font-sans:
+    'Segoe UI', ui-sans-serif, system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Segoe UI Black', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #fbf1ec;
+  --color-brand-100: #f5dccf;
+  --color-brand-200: #edbea5;
+  --color-brand-300: #e19a74;
+  --color-brand-400: #d27b50;
+  --color-brand-500: #c0643a;
+  --color-brand-600: #a9522b;
+  --color-brand-700: #8f4220;
+  --color-brand-800: #733417;
+  --color-brand-900: #56260f;
+
+  --color-ink-50: #f8f3ef;
+  --color-ink-100: #efe6df;
+  --color-ink-200: #ddcfc6;
+  --color-ink-300: #c7b2a5;
+  --color-ink-400: #a8897a;
+  --color-ink-500: #8b6b57;
+  --color-ink-600: #6f5242;
+  --color-ink-700: #533b2d;
+  --color-ink-800: #3d2a1e;
+  --color-ink-900: #2e1d14;
+
+  --color-sand-50: #fbf7f1;
+  --color-sand-100: #f4ebdd;
+  --color-sand-200: #e8d8c2;
+
+  --color-terra-500: #e0a526;
+  --color-terra-600: #8a5a00;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-sand-50 text-ink-800;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-ink-900;
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold tracking-[0.15em] uppercase text-brand-700;
+  }
+
+  /* Buttons: flat colour, no border, no shadow. Hover and press change the colour only. */
+  .btn-primary,
+  .btn-secondary,
+  .btn-accent {
+    @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors duration-150;
+  }
+  .btn-primary {
+    @apply bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900;
+  }
+  .btn-secondary {
+    @apply bg-ink-100 text-ink-900 hover:bg-ink-200 active:bg-ink-300;
+  }
+  .btn-accent {
+    @apply bg-terra-500 text-ink-900 hover:bg-amber-400 active:bg-terra-600 active:text-white;
+  }
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-accent:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .input {
+    @apply block w-full rounded-md border border-ink-300 bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:border-brand-600 focus:outline-none;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-ink-700;
+  }
+
+  /* Cards: plain white blocks on the sand background. */
+  .card {
+    @apply rounded-lg bg-white;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-md bg-ink-100 px-2.5 py-1 text-xs font-medium text-ink-700;
+  }
+
+  .alert-error {
+    @apply rounded-md bg-red-50 px-4 py-3 text-sm font-medium text-red-900;
+  }
+}
+
+.hero-surface {
+  background-color: var(--color-sand-100);
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e8d8c2 25%, #fbf7f1 37%, #e8d8c2 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

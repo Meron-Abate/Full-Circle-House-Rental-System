@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, format, typecheck, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: hrp
+          POSTGRES_PASSWORD: hrp_ci_password
+          POSTGRES_DB: hrp_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U hrp -d hrp_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://hrp:hrp_ci_password@localhost:5432/hrp_ci?schema=public
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      TEST_DATABASE_URL: postgresql://hrp:hrp_ci_password@localhost:5432/hrp_ci?schema=public
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Generate Prisma client
+        run: npx --workspace @hrp/api prisma generate
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Apply migrations to CI database
+        run: npx --workspace @hrp/api prisma migrate deploy
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: End-to-end auth tests
+        run: npm run test:e2e --workspace @hrp/api
+
+      - name: Build
+        run: npm run build
+
+      - name: Start API and worker, then verify the stack
+        run: |
+          npm run start --workspace @hrp/worker > worker.log 2>&1 &
+          (cd services/api && node dist/main.js > ../../api.log 2>&1 &)
+          for i in $(seq 1 30); do
+            curl -fs http://127.0.0.1:3000/api/v1/health > /dev/null && break
+            sleep 2
+          done
+          API_URL=http://127.0.0.1:3000/api/v1 npm run verify:stack
+
+      - name: Upload service logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: service-logs
+          path: |
+            api.log
+            worker.log
+          if-no-files-found: ignore

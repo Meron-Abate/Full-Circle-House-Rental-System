@@ -1,0 +1,39 @@
+{
+  "name": "home-rental-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Full-service house rental and relocation platform (Addis Ababa, Ethiopia)",
+  "workspaces": [
+    "apps/*",
+    "services/*"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev:infra": "docker compose up -d postgres redis",
+    "dev:infra:down": "docker compose down",
+    "dev:api": "npm run start:dev --workspace @hrp/api",
+    "dev:worker": "npm run start:dev --workspace @hrp/worker",
+    "dev:web": "npm run dev --workspace @hrp/web",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "verify:stack": "node scripts/verify-stack.mjs",
+    "test:e2e": "npm run test:e2e --workspace @hrp/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "prisma": "7.10.1",
+    "typescript-eslint": "^8.74.0",
+    "vue-eslint-parser": "^10.5.1"
+  }
+}

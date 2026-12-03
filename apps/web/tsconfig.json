@@ -1,0 +1,4 @@
+{
+  // Nuxt generates the real configuration in .nuxt/; this file only extends it.
+  "extends": "./.nuxt/tsconfig.json"
+}

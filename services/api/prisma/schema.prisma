@@ -1,0 +1,665 @@
+// Prisma schema.
+// Stage 1: PostGIS extension.
+// Stage 2: identity — users, roles, permissions, sessions, verification codes,
+//          landlord/renter profiles, audit log.
+// The connection URL is configured in prisma.config.ts (Prisma 7).
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [postgis]
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+}
+
+enum VerificationType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model User {
+  id              String     @id @default(uuid()) @db.Uuid
+  email           String     @unique @db.VarChar(254)
+  phone           String?    @unique @db.VarChar(20)
+  passwordHash    String     @db.VarChar(255)
+  fullName        String     @db.VarChar(120)
+  status          UserStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  roles            UserRole[]
+  sessions         UserSession[]
+  verifications    UserVerification[]
+  landlordProfile  LandlordProfile?
+  renterProfile    RenterProfile?
+  properties       Property[]
+  renterPreference RenterPreference?
+  savedProperties  SavedProperty[]
+  inquiries        RentalInquiry[]
+  applications     RentalApplication[]
+  viewings         ViewingAppointment[]
+  renterDocuments  RenterDocument[]
+
+  @@index([status])
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique @db.VarChar(50)
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(300)
+  createdAt   DateTime @default(now())
+
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String @id @default(uuid()) @db.Uuid
+  key         String @unique @db.VarChar(80)
+  description String @db.VarChar(300)
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserRole {
+  userId     String   @db.Uuid
+  roleId     String   @db.Uuid
+  assignedAt DateTime @default(now())
+  assignedBy String?  @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model UserSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  refreshTokenHash String    @unique @db.VarChar(64)
+  userAgent        String?   @db.VarChar(300)
+  ipAddress        String?   @db.VarChar(64)
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  lastUsedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UserVerification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      VerificationType
+  codeHash  String           @db.VarChar(64)
+  attempts  Int              @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+model LandlordProfile {
+  userId      String   @id @db.Uuid
+  displayName String   @db.VarChar(120)
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RenterProfile {
+  userId        String   @id @db.Uuid
+  householdSize Int?
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  action     String   @db.VarChar(80)
+  entityType String   @db.VarChar(60)
+  entityId   String?  @db.VarChar(64)
+  metadata   Json?
+  ipAddress  String?  @db.VarChar(64)
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+enum PropertyStatus {
+  DRAFT
+  SUBMITTED
+  IN_VERIFICATION
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  VILLA
+  COMPOUND
+  ROOM
+  STUDIO
+}
+
+enum Furnishing {
+  UNFURNISHED
+  PARTLY_FURNISHED
+  FULLY_FURNISHED
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+enum VerificationAction {
+  SUBMITTED
+  REVIEW_STARTED
+  APPROVED
+  CHANGES_REQUESTED
+  REJECTED
+  SUSPENDED
+  RESTORED
+}
+
+model Property {
+  id                    String         @id @default(uuid()) @db.Uuid
+  reference             String         @unique @db.VarChar(20)
+  landlordId            String         @db.Uuid
+  title                 String         @db.VarChar(120)
+  description           String?        @db.VarChar(4000)
+  type                  PropertyType
+  status                PropertyStatus @default(DRAFT)
+  bedrooms              Int
+  bathrooms             Int
+  sizeSqm               Int?
+  furnishing            Furnishing     @default(UNFURNISHED)
+  monthlyRentMinor      Int
+  advanceMinor          Int            @default(0)
+  additionalChargesNote String?        @db.VarChar(1000)
+  rentalRequirements    String?        @db.VarChar(2000)
+  waterAvailable        Boolean        @default(false)
+  electricityAvailable  Boolean        @default(false)
+  internetAvailable     Boolean        @default(false)
+  parkingAvailable      Boolean        @default(false)
+  isAvailable           Boolean        @default(true)
+  availableFrom         DateTime?      @db.Date
+  lastVerifiedAt        DateTime?
+  publishedAt           DateTime?
+  statusReason          String?        @db.VarChar(500)
+  version               Int            @default(1)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  landlord      User                   @relation(fields: [landlordId], references: [id], onDelete: Restrict)
+  location      PropertyLocation?
+  media         PropertyMedia[]
+  amenities     PropertyAmenity[]
+  priceHistory  PropertyPriceHistory[]
+  verifications PropertyVerification[]
+  savedBy       SavedProperty[]
+  inquiries     RentalInquiry[]
+  applications  RentalApplication[]
+  viewings      ViewingAppointment[]
+
+  @@index([status])
+  @@index([landlordId])
+  @@index([status, monthlyRentMinor])
+}
+
+model PropertyLocation {
+  propertyId    String   @id @db.Uuid
+  city          String   @db.VarChar(80)
+  neighborhood  String   @db.VarChar(120)
+  streetAddress String?  @db.VarChar(200)
+  landmark      String?  @db.VarChar(200)
+  latitude      Float?
+  longitude     Float?
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([city, neighborhood])
+}
+
+model PropertyMedia {
+  id         String    @id @default(uuid()) @db.Uuid
+  propertyId String    @db.Uuid
+  kind       MediaKind
+  storageKey String    @db.VarChar(200)
+  mimeType   String    @db.VarChar(40)
+  sizeBytes  Int
+  sortOrder  Int       @default(0)
+  isCover    Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  property   Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+}
+
+model Amenity {
+  id         String            @id @default(uuid()) @db.Uuid
+  key        String            @unique @db.VarChar(60)
+  name       String            @db.VarChar(100)
+  category   String            @db.VarChar(40)
+  properties PropertyAmenity[]
+}
+
+model PropertyAmenity {
+  propertyId String   @db.Uuid
+  amenityId  String   @db.Uuid
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  amenity    Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([propertyId, amenityId])
+}
+
+model PropertyPriceHistory {
+  id               String   @id @default(uuid()) @db.Uuid
+  propertyId       String   @db.Uuid
+  monthlyRentMinor Int
+  advanceMinor     Int
+  changedById      String?  @db.Uuid
+  createdAt        DateTime @default(now())
+  property         Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+}
+
+model PropertyVerification {
+  id         String             @id @default(uuid()) @db.Uuid
+  propertyId String             @db.Uuid
+  action     VerificationAction
+  fromStatus PropertyStatus?
+  toStatus   PropertyStatus
+  actorId    String?            @db.Uuid
+  notes      String?            @db.VarChar(2000)
+  checklist  Json?
+  createdAt  DateTime           @default(now())
+  property   Property           @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@index([createdAt])
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  INFO_REQUESTED
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum RenterDocumentKind {
+  IDENTITY_CARD
+  PASSPORT
+  EMPLOYMENT_LETTER
+  BANK_STATEMENT
+  OTHER
+}
+
+enum RenterDocumentStatus {
+  UPLOADED
+  VERIFIED
+  REJECTED
+}
+
+model RenterPreference {
+  userId                 String         @id @db.Uuid
+  preferredCities        String[]       @db.VarChar(80)
+  preferredNeighborhoods String[]       @db.VarChar(120)
+  budgetMinMinor         Int?
+  budgetMaxMinor         Int?
+  propertyTypes          PropertyType[]
+  minBedrooms            Int?
+  minBathrooms           Int?
+  furnishingPreference   Furnishing?
+  requiredAmenityKeys    String[]       @db.VarChar(60)
+  needsWater             Boolean        @default(false)
+  needsElectricity       Boolean        @default(false)
+  needsInternet          Boolean        @default(false)
+  needsParking           Boolean        @default(false)
+  expectedMoveInDate     DateTime?      @db.Date
+  updatedAt              DateTime       @updatedAt
+  user                   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SavedProperty {
+  userId     String   @db.Uuid
+  propertyId String   @db.Uuid
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@id([userId, propertyId])
+}
+
+model RentalInquiry {
+  id          String        @id @default(uuid()) @db.Uuid
+  propertyId  String        @db.Uuid
+  renterId    String        @db.Uuid
+  message     String        @db.VarChar(1000)
+  status      InquiryStatus @default(NEW)
+  staffNote   String?       @db.VarChar(1000)
+  handledById String?       @db.Uuid
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  property    Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  renter      User          @relation(fields: [renterId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@index([renterId])
+  @@index([status])
+}
+
+model RentalApplication {
+  id                 String              @id @default(uuid()) @db.Uuid
+  propertyId         String              @db.Uuid
+  renterId           String              @db.Uuid
+  status             ApplicationStatus   @default(SUBMITTED)
+  message            String?             @db.VarChar(1000)
+  passportSnapshot   Json
+  decidedAt          DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  property           Property            @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  renter             User                @relation(fields: [renterId], references: [id], onDelete: Cascade)
+  negotiationEntries NegotiationEntry[]
+  agreement          RentalAgreement?
+  reviews            ApplicationReview[]
+
+  @@index([propertyId])
+  @@index([renterId])
+  @@index([status])
+}
+
+model ApplicationReview {
+  id            String             @id @default(uuid()) @db.Uuid
+  applicationId String             @db.Uuid
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  actorId       String?            @db.Uuid
+  note          String?            @db.VarChar(1000)
+  createdAt     DateTime           @default(now())
+  application   RentalApplication  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+model RenterDocument {
+  id           String               @id @default(uuid()) @db.Uuid
+  renterId     String               @db.Uuid
+  kind         RenterDocumentKind
+  status       RenterDocumentStatus @default(UPLOADED)
+  storageKey   String               @db.VarChar(200)
+  mimeType     String               @db.VarChar(40)
+  sizeBytes    Int
+  decisionNote String?              @db.VarChar(500)
+  decidedAt    DateTime?
+  decidedById  String?              @db.Uuid
+  createdAt    DateTime             @default(now())
+  renter       User                 @relation(fields: [renterId], references: [id], onDelete: Cascade)
+
+  @@index([renterId])
+  @@index([status])
+}
+
+enum ViewingStatus {
+  REQUESTED
+  PROPOSED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model ViewingAppointment {
+  id             String        @id @default(uuid()) @db.Uuid
+  propertyId     String        @db.Uuid
+  renterId       String        @db.Uuid
+  status         ViewingStatus @default(REQUESTED)
+  preferredFrom  DateTime
+  preferredTo    DateTime
+  renterNote     String?       @db.VarChar(1000)
+  proposedAt     DateTime?
+  coordinatorId  String?       @db.Uuid
+  landlordNote   String?       @db.VarChar(1000)
+  outcome        String?       @db.VarChar(2000)
+  renterRating   Int?
+  renterFeedback String?       @db.VarChar(2000)
+  cancelledById  String?       @db.Uuid
+  cancelReason   String?       @db.VarChar(500)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  property       Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  renter         User          @relation(fields: [renterId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@index([renterId])
+  @@index([status])
+}
+
+enum NegotiationKind {
+  MESSAGE
+  OFFER
+}
+
+enum AuthorRole {
+  RENTER
+  LANDLORD
+  TEAM
+}
+
+enum OfferStatus {
+  OPEN
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  SUPERSEDED
+}
+
+enum AgreementStatus {
+  DRAFTING
+  UNDER_REVIEW
+  SIGNING
+  SIGNED
+  ACTIVE
+  CANCELLED
+}
+
+enum SignatureRole {
+  LANDLORD
+  RENTER
+  COMPANY
+}
+
+enum PaymentKind {
+  ADVANCE
+  MONTHLY_RENT
+  OTHER
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CASH
+  MOBILE_MONEY
+  OTHER
+}
+
+model NegotiationEntry {
+  id                String            @id @default(uuid()) @db.Uuid
+  applicationId     String            @db.Uuid
+  authorId          String?           @db.Uuid
+  authorRole        AuthorRole
+  kind              NegotiationKind
+  body              String?           @db.VarChar(2000)
+  offerRentMinor    Int?
+  offerAdvanceMinor Int?
+  offerMonths       Int?
+  offerStatus       OfferStatus?
+  respondedById     String?           @db.Uuid
+  respondedAt       DateTime?
+  createdAt         DateTime          @default(now())
+  application       RentalApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+model RentalAgreement {
+  id             String          @id @default(uuid()) @db.Uuid
+  reference      String          @unique @db.VarChar(20)
+  applicationId  String          @unique @db.Uuid
+  propertyId     String          @db.Uuid
+  renterId       String          @db.Uuid
+  landlordId     String          @db.Uuid
+  status         AgreementStatus @default(DRAFTING)
+  currentVersion Int             @default(0)
+  cancelReason   String?         @db.VarChar(500)
+  activatedAt    DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  application RentalApplication     @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  terms       AgreementTerms?
+  versions    AgreementVersion[]
+  approvals   AgreementApproval[]
+  signatures  AgreementSignature[]
+  payments    RentalPaymentRecord[]
+  handover    PropertyHandover?
+  attachments AgreementAttachment[]
+
+  @@index([status])
+  @@index([landlordId])
+  @@index([renterId])
+}
+
+model AgreementTerms {
+  agreementId       String          @id @db.Uuid
+  monthlyRentMinor  Int
+  advanceMinor      Int
+  leaseMonths       Int?
+  startDate         DateTime?       @db.Date
+  paymentTerms      String?         @db.VarChar(2000)
+  responsibilities  String?         @db.VarChar(4000)
+  terminationTerms  String?         @db.VarChar(4000)
+  specialConditions String?         @db.VarChar(4000)
+  updatedAt         DateTime        @updatedAt
+  agreement         RentalAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+}
+
+model AgreementVersion {
+  id            String          @id @default(uuid()) @db.Uuid
+  agreementId   String          @db.Uuid
+  version       Int
+  reason        String          @db.VarChar(300)
+  body          String          @db.Text
+  termsSnapshot Json
+  createdById   String?         @db.Uuid
+  createdAt     DateTime        @default(now())
+  agreement     RentalAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@unique([agreementId, version])
+}
+
+model AgreementApproval {
+  agreementId  String          @db.Uuid
+  version      Int
+  role         AuthorRole
+  approvedById String          @db.Uuid
+  approvedAt   DateTime        @default(now())
+  agreement    RentalAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@id([agreementId, version, role])
+}
+
+model AgreementSignature {
+  id          String          @id @default(uuid()) @db.Uuid
+  agreementId String          @db.Uuid
+  role        SignatureRole
+  version     Int
+  signedById  String          @db.Uuid
+  typedName   String          @db.VarChar(120)
+  signedAt    DateTime        @default(now())
+  agreement   RentalAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@unique([agreementId, role])
+}
+
+model AgreementAttachment {
+  id           String          @id @default(uuid()) @db.Uuid
+  agreementId  String          @db.Uuid
+  kind         String          @db.VarChar(40)
+  storageKey   String          @db.VarChar(200)
+  mimeType     String          @db.VarChar(40)
+  sizeBytes    Int
+  uploadedById String          @db.Uuid
+  createdAt    DateTime        @default(now())
+  agreement    RentalAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@index([agreementId])
+}
+
+model RentalPaymentRecord {
+  id           String          @id @default(uuid()) @db.Uuid
+  agreementId  String          @db.Uuid
+  kind         PaymentKind
+  amountMinor  Int
+  paidOn       DateTime        @db.Date
+  method       PaymentMethod
+  reference    String?         @db.VarChar(80)
+  note         String?         @db.VarChar(500)
+  recordedById String          @db.Uuid
+  createdAt    DateTime        @default(now())
+  agreement    RentalAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@unique([agreementId, method, reference])
+  @@index([agreementId])
+}
+
+model PropertyHandover {
+  id                  String          @id @default(uuid()) @db.Uuid
+  agreementId         String          @unique @db.Uuid
+  handoverDate        DateTime        @db.Date
+  keysHandedOver      Int
+  electricityReading  String?         @db.VarChar(40)
+  waterReading        String?         @db.VarChar(40)
+  notes               String?         @db.VarChar(2000)
+  recordedById        String          @db.Uuid
+  landlordConfirmedAt DateTime?
+  renterConfirmedAt   DateTime?
+  createdAt           DateTime        @default(now())
+  agreement           RentalAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+}
