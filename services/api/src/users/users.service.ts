@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { PublicUser, toPublicUser, USER_WITH_ROLES_INCLUDE } from './user.mapper';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { PublicUser, toPublicUser, USER_WITH_ROLES_INCLUDE } from './user.mapper.js';
 
 @Injectable()
 export class UsersService {

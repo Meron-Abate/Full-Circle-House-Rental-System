@@ -13,9 +13,9 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../shared/pagination/pagination';
-import { PASSWORD_RULES } from '../../auth/dto/auth.dto';
-import { ROLES, STAFF_ROLE_KEYS } from '../../common/access-control';
+import { PaginationQueryDto } from '../../shared/pagination/pagination.js';
+import { PASSWORD_RULES } from '../../auth/dto/auth.dto.js';
+import { ROLES, STAFF_ROLE_KEYS } from '../../common/access-control.js';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const lower = ({ value }: { value: unknown }) =>

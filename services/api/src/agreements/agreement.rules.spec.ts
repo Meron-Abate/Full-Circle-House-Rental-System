@@ -11,7 +11,7 @@ import {
   renderAgreementHtml,
   termsEditable,
   TermsInput,
-} from './agreement.rules';
+} from './agreement.rules.js';
 
 const complete: TermsInput = {
   monthlyRentMinor: 1500000,

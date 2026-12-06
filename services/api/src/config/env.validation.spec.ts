@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateEnv } from './env.validation';
+import { validateEnv } from './env.validation.js';
 
 const base = {
   DATABASE_URL: 'postgresql://user:pass@localhost:5432/db?schema=public',

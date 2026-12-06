@@ -1,4 +1,4 @@
-import type { RoleKey } from '../common/access-control';
+import type { RoleKey } from '../common/access-control.js';
 
 /** Shape of a user as returned to clients. Never includes password hashes. */
 export interface PublicUser {

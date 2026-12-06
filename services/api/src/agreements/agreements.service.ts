@@ -7,15 +7,15 @@ import {
   PayloadTooLargeException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { createReadStream, promises as fs } from 'node:fs';
+import { promises as fs } from 'node:fs';
 import type { Readable } from 'node:stream';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { AuditService } from '../shared/audit/audit.service';
-import { detectDocument, DOCUMENT_MAX_BYTES } from '../shared/media/file-signature';
-import { MediaStorageService } from '../shared/media/media-storage.service';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { formatMinorAsEtb, parseEtbToMinor } from '../properties/money';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { AuditService } from '../shared/audit/audit.service.js';
+import { detectDocument, DOCUMENT_MAX_BYTES } from '../shared/media/file-signature.js';
+import { MediaStorageService } from '../shared/media/media-storage.service.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { formatMinorAsEtb, parseEtbToMinor } from '../properties/money.js';
 import {
   advanceOutstanding,
   AgreementAction,
@@ -29,7 +29,7 @@ import {
   renderAgreementHtml,
   TermsInput,
   termsEditable,
-} from './agreement.rules';
+} from './agreement.rules.js';
 import type {
   CancelAgreementDto,
   HandoverDto,
@@ -39,7 +39,7 @@ import type {
   PaymentDto,
   TermsDto,
   TypedNameDto,
-} from './dto/agreement.dto';
+} from './dto/agreement.dto.js';
 
 type Role = 'TEAM' | 'LANDLORD' | 'RENTER';
 
@@ -795,9 +795,10 @@ export class AgreementsService {
     const att = await this.prisma.agreementAttachment.findFirst({
       where: { id: attachmentId, agreementId: id },
     });
-    if (!att || !(await this.storage.exists(att.storageKey))) throw new NotFoundException('File not found');
+    const stream = att ? await this.storage.openStream(att.storageKey) : null;
+    if (!att || !stream) throw new NotFoundException('File not found');
     return {
-      stream: createReadStream(this.storage.resolveKey(att.storageKey)),
+      stream,
       mimeType: att.mimeType,
       sizeBytes: att.sizeBytes,
     };

@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Public } from '../common/decorators/access.decorators';
-import { PrismaService } from '../shared/prisma/prisma.service';
+import { Public } from '../common/decorators/access.decorators.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
 
 @ApiTags('amenities')
 @Controller('amenities')

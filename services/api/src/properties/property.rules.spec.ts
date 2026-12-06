@@ -8,8 +8,8 @@ import {
   nextStatus,
   priceChanged,
   VERIFICATION_CHECKLIST,
-} from './property.rules';
-import { formatMinorAsEtb, parseEtbToMinor } from './money';
+} from './property.rules.js';
+import { formatMinorAsEtb, parseEtbToMinor } from './money.js';
 
 test('a draft can be submitted; a submitted listing cannot be submitted again', () => {
   assert.equal(nextStatus('SUBMIT', 'DRAFT'), 'SUBMITTED');

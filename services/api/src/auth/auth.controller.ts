@@ -7,9 +7,9 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { CurrentUser, Public } from '../common/decorators/access.decorators';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { AuthService, RequestMeta } from './auth.service';
+import { CurrentUser, Public } from '../common/decorators/access.decorators.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { AuthService, RequestMeta } from './auth.service.js';
 import {
   ForgotPasswordDto,
   LoginDto,
@@ -17,7 +17,7 @@ import {
   RegisterDto,
   ResetPasswordDto,
   VerifyEmailDto,
-} from './dto/auth.dto';
+} from './dto/auth.dto.js';
 
 function metaFrom(req: Request): RequestMeta {
   return { ip: req.ip, userAgent: req.headers['user-agent'] };

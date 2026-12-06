@@ -24,6 +24,11 @@ export class EnvironmentVariables {
   @IsString()
   CORS_ORIGINS: string = 'http://localhost:3001';
 
+  /** Hosted Redis address (redis:// or rediss://). When set, it replaces REDIS_HOST/PORT/PASSWORD. */
+  @IsOptional()
+  @IsString()
+  REDIS_URL?: string;
+
   @IsString()
   REDIS_HOST: string = 'localhost';
 
@@ -77,6 +82,11 @@ export class EnvironmentVariables {
   /** Root folder for uploaded property photos and videos. Keep it outside any public web folder. */
   @IsString()
   MEDIA_STORAGE_DIR: string = './storage';
+
+  /** Vercel Blob read-write token. When set, uploads are stored in Vercel Blob (private) instead of on disk. */
+  @IsOptional()
+  @IsString()
+  BLOB_READ_WRITE_TOKEN?: string;
 
   @IsOptional()
   @IsString()

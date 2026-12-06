@@ -1,9 +1,9 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { PERMISSIONS_KEY } from '../../common/decorators/access.decorators';
-import type { PermissionKey } from '../../common/access-control';
-import type { AuthenticatedUser } from '../../common/types/authenticated-user';
+import { PERMISSIONS_KEY } from '../../common/decorators/access.decorators.js';
+import type { PermissionKey } from '../../common/access-control.js';
+import type { AuthenticatedUser } from '../../common/types/authenticated-user.js';
 
 /** Runs after JwtAuthGuard. Enforces @RequirePermissions(...) on a route. */
 @Injectable()

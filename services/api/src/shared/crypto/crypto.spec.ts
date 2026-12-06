@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hashPassword, verifyPassword } from './password';
-import { signJwt, verifyJwt } from './jwt';
-import { generateNumericCode, hmacHex, safeEqualHex, sha256Hex } from './tokens';
+import { hashPassword, verifyPassword } from './password.js';
+import { signJwt, verifyJwt } from './jwt.js';
+import { generateNumericCode, hmacHex, safeEqualHex, sha256Hex } from './tokens.js';
 
 test('password hash verifies the right password and rejects others', async () => {
   const stored = await hashPassword('correct-horse-42');

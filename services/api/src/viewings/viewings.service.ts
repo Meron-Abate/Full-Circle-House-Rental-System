@@ -6,11 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, ViewingStatus as PrismaViewingStatus } from '@prisma/client';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { AuditService } from '../shared/audit/audit.service';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { paginated, paginationArgs, Paginated } from '../shared/pagination/pagination';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { AuditService } from '../shared/audit/audit.service.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { paginated, paginationArgs, Paginated } from '../shared/pagination/pagination.js';
 import {
   canGiveFeedback,
   firstName,
@@ -20,7 +20,7 @@ import {
   validateRequestedWindow,
   ViewingAction,
   ViewingStatus,
-} from './viewing.rules';
+} from './viewing.rules.js';
 import type {
   FeedbackDto,
   OutcomeDto,
@@ -29,8 +29,8 @@ import type {
   RequestViewingDto,
   RespondViewingDto,
   ViewingQueueQueryDto,
-} from './dto/viewing.dto';
-import type { NoteDto } from '../renters/dto/renter.dto';
+} from './dto/viewing.dto.js';
+import type { NoteDto } from '../renters/dto/renter.dto.js';
 
 const ACTION_LABEL: Record<ViewingAction, string> = {
   PROPOSE: 'propose a time for',

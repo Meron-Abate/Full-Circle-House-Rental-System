@@ -1,22 +1,22 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
-import { AdminModule } from './admin/admin.module';
-import { PropertiesModule } from './properties/properties.module';
-import { AuthModule } from './auth/auth.module';
-import { validateEnv } from './config/env.validation';
-import { HealthModule } from './health/health.module';
-import { LandlordsModule } from './landlords/landlords.module';
-import { ViewingsModule } from './viewings/viewings.module';
-import { AgreementsModule } from './agreements/agreements.module';
-import { RentersModule } from './renters/renters.module';
-import { AuditModule } from './shared/audit/audit.service';
-import { PrismaModule } from './shared/prisma/prisma.module';
-import { QueueModule } from './shared/queue/queue.module';
-import { RedisModule } from './shared/redis/redis.module';
-import { SharedModule } from './shared/shared.module';
-import { SystemModule } from './system/system.module';
-import { UsersModule } from './users/users.module';
+import { AdminModule } from './admin/admin.module.js';
+import { PropertiesModule } from './properties/properties.module.js';
+import { AuthModule } from './auth/auth.module.js';
+import { validateEnv } from './config/env.validation.js';
+import { HealthModule } from './health/health.module.js';
+import { LandlordsModule } from './landlords/landlords.module.js';
+import { ViewingsModule } from './viewings/viewings.module.js';
+import { AgreementsModule } from './agreements/agreements.module.js';
+import { RentersModule } from './renters/renters.module.js';
+import { AuditModule } from './shared/audit/audit.service.js';
+import { PrismaModule } from './shared/prisma/prisma.module.js';
+import { QueueModule } from './shared/queue/queue.module.js';
+import { RedisModule } from './shared/redis/redis.module.js';
+import { SharedModule } from './shared/shared.module.js';
+import { SystemModule } from './system/system.module.js';
+import { UsersModule } from './users/users.module.js';
 
 /** Development-only diagnostics (queue round trip). Not registered in production. */
 const devOnlyModules = process.env.NODE_ENV === 'production' ? [] : [SystemModule];

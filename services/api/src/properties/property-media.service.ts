@@ -7,13 +7,13 @@ import {
 } from '@nestjs/common';
 import { promises as fs } from 'node:fs';
 import type { Readable } from 'node:stream';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { AuditService } from '../shared/audit/audit.service';
-import { detectMedia, MEDIA_LIMITS } from '../shared/media/file-signature';
-import { MediaStorageService } from '../shared/media/media-storage.service';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { isPubliclyVisible, landlordCanEditDirectly, type PropertyStatus } from './property.rules';
-import { PropertiesService, Viewer } from './properties.service';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { AuditService } from '../shared/audit/audit.service.js';
+import { detectMedia, MEDIA_LIMITS } from '../shared/media/file-signature.js';
+import { MediaStorageService } from '../shared/media/media-storage.service.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { isPubliclyVisible, landlordCanEditDirectly, type PropertyStatus } from './property.rules.js';
+import { PropertiesService, Viewer } from './properties.service.js';
 
 export interface UploadedFileInfo {
   path: string;
@@ -149,11 +149,11 @@ export class PropertyMediaService {
     if (!visible) throw new NotFoundException('Media not found');
 
     const media = await this.prisma.propertyMedia.findFirst({ where: { id: mediaId, propertyId } });
-    if (!media || !(await this.storage.exists(media.storageKey)))
-      throw new NotFoundException('Media not found');
+    const stream = media ? await this.storage.openStream(media.storageKey) : null;
+    if (!media || !stream) throw new NotFoundException('Media not found');
 
     return {
-      stream: this.storage.openRead(media.storageKey),
+      stream,
       mimeType: media.mimeType,
       sizeBytes: media.sizeBytes,
     };
