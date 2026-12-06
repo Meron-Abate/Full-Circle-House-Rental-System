@@ -1,6 +1,7 @@
 import { Global, Inject, Module, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
+import { redisOptions } from './redis-options';
 
 export const REDIS_CLIENT = Symbol('REDIS_CLIENT');
 
@@ -12,9 +13,12 @@ export const REDIS_CLIENT = Symbol('REDIS_CLIENT');
       inject: [ConfigService],
       useFactory: (config: ConfigService) =>
         new Redis({
-          host: config.get<string>('REDIS_HOST', 'localhost'),
-          port: config.get<number>('REDIS_PORT', 6379),
-          password: config.get<string>('REDIS_PASSWORD') || undefined,
+          ...redisOptions({
+            REDIS_URL: config.get<string>('REDIS_URL') || config.get<string>('KV_URL'),
+            REDIS_HOST: config.get<string>('REDIS_HOST'),
+            REDIS_PORT: config.get<number>('REDIS_PORT'),
+            REDIS_PASSWORD: config.get<string>('REDIS_PASSWORD'),
+          }),
           maxRetriesPerRequest: 3,
         }),
     },

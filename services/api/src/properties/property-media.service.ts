@@ -149,11 +149,11 @@ export class PropertyMediaService {
     if (!visible) throw new NotFoundException('Media not found');
 
     const media = await this.prisma.propertyMedia.findFirst({ where: { id: mediaId, propertyId } });
-    if (!media || !(await this.storage.exists(media.storageKey)))
-      throw new NotFoundException('Media not found');
+    const stream = media ? await this.storage.openStream(media.storageKey) : null;
+    if (!media || !stream) throw new NotFoundException('Media not found');
 
     return {
-      stream: this.storage.openRead(media.storageKey),
+      stream,
       mimeType: media.mimeType,
       sizeBytes: media.sizeBytes,
     };

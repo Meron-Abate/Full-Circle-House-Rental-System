@@ -7,7 +7,7 @@ import {
   PayloadTooLargeException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { createReadStream, promises as fs } from 'node:fs';
+import { promises as fs } from 'node:fs';
 import type { Readable } from 'node:stream';
 import { PERMISSIONS } from '../common/access-control';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
@@ -795,9 +795,10 @@ export class AgreementsService {
     const att = await this.prisma.agreementAttachment.findFirst({
       where: { id: attachmentId, agreementId: id },
     });
-    if (!att || !(await this.storage.exists(att.storageKey))) throw new NotFoundException('File not found');
+    const stream = att ? await this.storage.openStream(att.storageKey) : null;
+    if (!att || !stream) throw new NotFoundException('File not found');
     return {
-      stream: createReadStream(this.storage.resolveKey(att.storageKey)),
+      stream,
       mimeType: att.mimeType,
       sizeBytes: att.sizeBytes,
     };

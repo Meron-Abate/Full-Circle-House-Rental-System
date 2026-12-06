@@ -7,7 +7,7 @@ import {
   PayloadTooLargeException,
 } from '@nestjs/common';
 import { Prisma, RenterDocument, RenterPreference } from '@prisma/client';
-import { createReadStream, promises as fs } from 'node:fs';
+import { promises as fs } from 'node:fs';
 import type { Readable } from 'node:stream';
 import { PERMISSIONS } from '../common/access-control';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
@@ -351,10 +351,11 @@ export class PassportService {
     const allowed =
       doc && (doc.renterId === viewer.id || viewer.permissions.includes(PERMISSIONS.DOCUMENT_REVIEW));
     if (!doc || !allowed) throw new NotFoundException('Document not found');
-    if (!(await this.storage.exists(doc.storageKey))) throw new NotFoundException('Document not found');
+    const stream = await this.storage.openStream(doc.storageKey);
+    if (!stream) throw new NotFoundException('Document not found');
     const ext = doc.storageKey.split('.').pop() ?? 'bin';
     return {
-      stream: createReadStream(this.storage.resolveKey(doc.storageKey)),
+      stream,
       mimeType: doc.mimeType,
       sizeBytes: doc.sizeBytes,
       name: `document-${doc.id}.${ext}`,
