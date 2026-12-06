@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextApplicationStatus, isOpen } from './application.rules';
-import { matchProperty, RenterPrefs, CandidateProperty } from './matching.rules';
-import { passportCompleteness } from './passport.rules';
+import { nextApplicationStatus, isOpen } from './application.rules.js';
+import { matchProperty, RenterPrefs, CandidateProperty } from './matching.rules.js';
+import { passportCompleteness } from './passport.rules.js';
 
 const emptyPrefs: RenterPrefs = {
   preferredCities: [],

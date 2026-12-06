@@ -11,10 +11,10 @@ import {
 } from '@nestjs/common';
 import { ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Queue } from 'bullmq';
-import { Public } from '../common/decorators/access.decorators';
-import { JOB_SYSTEM_PING } from '../shared/queue/queue.constants';
-import { SYSTEM_QUEUE } from '../shared/queue/queue.module';
-import { PingRequestDto, PingJobResponseDto, PingJobStatusDto } from './dto/ping.dto';
+import { Public } from '../common/decorators/access.decorators.js';
+import { JOB_SYSTEM_PING } from '../shared/queue/queue.constants.js';
+import { SYSTEM_QUEUE } from '../shared/queue/queue.module.js';
+import { PingRequestDto, PingJobResponseDto, PingJobStatusDto } from './dto/ping.dto.js';
 
 /**
  * Development-only round-trip check: the API enqueues a job in Redis, the worker

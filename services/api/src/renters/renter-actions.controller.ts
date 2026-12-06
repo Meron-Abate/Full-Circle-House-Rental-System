@@ -11,11 +11,11 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { ActivityService } from './activity.service';
-import { InquiryDto, MessageDto } from './dto/renter.dto';
+import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators.js';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { ActivityService } from './activity.service.js';
+import { InquiryDto, MessageDto } from './dto/renter.dto.js';
 
 /** Renter actions on a single listing: save, enquire, apply. */
 @ApiTags('renters')

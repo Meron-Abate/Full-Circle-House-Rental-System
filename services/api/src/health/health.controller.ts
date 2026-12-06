@@ -9,9 +9,9 @@ import {
 } from '@nestjs/common';
 import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import { Queue } from 'bullmq';
-import { Public } from '../common/decorators/access.decorators';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { SYSTEM_QUEUE } from '../shared/queue/queue.module';
+import { Public } from '../common/decorators/access.decorators.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { SYSTEM_QUEUE } from '../shared/queue/queue.module.js';
 
 export type DependencyStatus = 'up' | 'down';
 

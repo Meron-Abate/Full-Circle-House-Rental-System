@@ -6,12 +6,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, PropertyStatus as PrismaPropertyStatus, VerificationAction } from '@prisma/client';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { PERMISSIONS } from '../common/access-control';
-import { AuditService } from '../shared/audit/audit.service';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { paginated, paginationArgs, Paginated } from '../shared/pagination/pagination';
-import { formatMinorAsEtb, parseEtbToMinor } from './money';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { PERMISSIONS } from '../common/access-control.js';
+import { AuditService } from '../shared/audit/audit.service.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { paginated, paginationArgs, Paginated } from '../shared/pagination/pagination.js';
+import { formatMinorAsEtb, parseEtbToMinor } from './money.js';
 import {
   isPubliclyVisible,
   landlordCanEditDirectly,
@@ -21,7 +21,7 @@ import {
   priceChanged,
   TransitionAction,
   VERIFICATION_CHECKLIST,
-} from './property.rules';
+} from './property.rules.js';
 import type {
   ApproveDto,
   AvailabilityDto,
@@ -33,7 +33,7 @@ import type {
   SuspendDto,
   UpdatePropertyDto,
   VersionDto,
-} from './dto/property.dto';
+} from './dto/property.dto.js';
 
 const PUBLIC_REFERENCE = /^PR-\d{6,}$/;
 const ACTION_LABEL: Record<TransitionAction, string> = {

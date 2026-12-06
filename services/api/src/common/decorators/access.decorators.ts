@@ -1,6 +1,6 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
-import type { AuthenticatedUser } from '../types/authenticated-user';
-import type { PermissionKey } from '../access-control';
+import type { AuthenticatedUser } from '../types/authenticated-user.js';
+import type { PermissionKey } from '../access-control.js';
 
 export const IS_PUBLIC_KEY = 'isPublic';
 /** Marks a route as reachable without a valid access token. */

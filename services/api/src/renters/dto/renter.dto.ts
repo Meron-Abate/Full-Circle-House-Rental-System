@@ -15,8 +15,8 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../shared/pagination/pagination';
-import { FURNISHINGS, PROPERTY_TYPES } from '../../properties/dto/property.dto';
+import { PaginationQueryDto } from '../../shared/pagination/pagination.js';
+import { FURNISHINGS, PROPERTY_TYPES } from '../../properties/dto/property.dto.js';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const ETB_PATTERN = /^\d{1,9}(\.\d{1,2})?$/;

@@ -7,7 +7,7 @@ import {
   nextViewingStatus,
   validateProposedTime,
   validateRequestedWindow,
-} from './viewing.rules';
+} from './viewing.rules.js';
 
 const now = new Date('2027-01-10T08:00:00Z');
 const hours = (h: number) => new Date(now.getTime() + h * 60 * 60 * 1000);

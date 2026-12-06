@@ -1,10 +1,10 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { ActivityService } from '../renters/activity.service';
-import { PaginationQueryDto } from '../shared/pagination/pagination';
+import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators.js';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { ActivityService } from '../renters/activity.service.js';
+import { PaginationQueryDto } from '../shared/pagination/pagination.js';
 
 @ApiTags('landlords')
 @ApiBearerAuth()

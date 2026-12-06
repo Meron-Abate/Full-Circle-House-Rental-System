@@ -22,16 +22,16 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { DOCUMENT_MAX_BYTES } from '../shared/media/file-signature';
-import { uploadOptions } from '../shared/media/upload';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { PaginationQueryDto } from '../shared/pagination/pagination';
-import { ActivityService } from './activity.service';
-import { PassportService } from './passport.service';
-import { DocumentUploadDto, NoteDto, RenterPreferencesDto, UpdateRenterProfileDto } from './dto/renter.dto';
+import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators.js';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { DOCUMENT_MAX_BYTES } from '../shared/media/file-signature.js';
+import { uploadOptions } from '../shared/media/upload.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { PaginationQueryDto } from '../shared/pagination/pagination.js';
+import { ActivityService } from './activity.service.js';
+import { PassportService } from './passport.service.js';
+import { DocumentUploadDto, NoteDto, RenterPreferencesDto, UpdateRenterProfileDto } from './dto/renter.dto.js';
 
 @ApiTags('renters')
 @ApiBearerAuth()

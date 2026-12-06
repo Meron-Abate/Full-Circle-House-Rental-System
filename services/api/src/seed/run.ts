@@ -1,10 +1,10 @@
 import { config as loadEnv } from 'dotenv';
 import path from 'node:path';
-import { createPrismaClient } from '../shared/prisma/client';
-import { runSeed } from './seed';
+import { createPrismaClient } from '../shared/prisma/client.js';
+import { runSeed } from './seed.js';
 
 // Repository-root .env is the single source of configuration.
-loadEnv({ path: path.resolve(__dirname, '../../../../.env') });
+loadEnv({ path: path.resolve(import.meta.dirname, '../../../../.env') });
 
 async function main(): Promise<void> {
   const prisma = createPrismaClient();

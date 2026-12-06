@@ -1,9 +1,9 @@
 import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { PermissionKey, RoleKey } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { verifyJwt } from '../shared/crypto/jwt';
-import { PrismaService } from '../shared/prisma/prisma.service';
+import type { PermissionKey, RoleKey } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { verifyJwt } from '../shared/crypto/jwt.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
 
 /**
  * Resolves a bearer token to the current user. Used by the global guard (which requires a user)

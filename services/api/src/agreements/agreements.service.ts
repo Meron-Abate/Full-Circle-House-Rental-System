@@ -9,13 +9,13 @@ import {
 import { Prisma } from '@prisma/client';
 import { promises as fs } from 'node:fs';
 import type { Readable } from 'node:stream';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { AuditService } from '../shared/audit/audit.service';
-import { detectDocument, DOCUMENT_MAX_BYTES } from '../shared/media/file-signature';
-import { MediaStorageService } from '../shared/media/media-storage.service';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { formatMinorAsEtb, parseEtbToMinor } from '../properties/money';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { AuditService } from '../shared/audit/audit.service.js';
+import { detectDocument, DOCUMENT_MAX_BYTES } from '../shared/media/file-signature.js';
+import { MediaStorageService } from '../shared/media/media-storage.service.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { formatMinorAsEtb, parseEtbToMinor } from '../properties/money.js';
 import {
   advanceOutstanding,
   AgreementAction,
@@ -29,7 +29,7 @@ import {
   renderAgreementHtml,
   TermsInput,
   termsEditable,
-} from './agreement.rules';
+} from './agreement.rules.js';
 import type {
   CancelAgreementDto,
   HandoverDto,
@@ -39,7 +39,7 @@ import type {
   PaymentDto,
   TermsDto,
   TypedNameDto,
-} from './dto/agreement.dto';
+} from './dto/agreement.dto.js';
 
 type Role = 'TEAM' | 'LANDLORD' | 'RENTER';
 

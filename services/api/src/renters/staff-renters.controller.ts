@@ -13,12 +13,12 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { ActivityService } from './activity.service';
-import { PassportService } from './passport.service';
-import { serveDocument } from './renters.controller';
+import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators.js';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { ActivityService } from './activity.service.js';
+import { PassportService } from './passport.service.js';
+import { serveDocument } from './renters.controller.js';
 import {
   ApplicationQueueQueryDto,
   DocumentDecisionDto,
@@ -26,7 +26,7 @@ import {
   InquiryQueueQueryDto,
   StaffApplicationDto,
   StaffInquiryDto,
-} from './dto/renter.dto';
+} from './dto/renter.dto.js';
 
 /** Staff endpoints for renter enquiries, applications and documents. Each route checks its own permission. */
 @ApiTags('admin')

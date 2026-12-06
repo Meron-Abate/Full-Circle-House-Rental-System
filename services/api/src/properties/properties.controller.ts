@@ -19,12 +19,12 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { AuthenticatedUser } from '../common/types/authenticated-user';
-import { CurrentUser, Public, RequirePermissions } from '../common/decorators/access.decorators';
-import { PERMISSIONS } from '../common/access-control';
-import { SessionUserService } from '../auth/session-user.service';
-import { MEDIA_LIMITS } from '../shared/media/file-signature';
-import { uploadOptions } from '../shared/media/upload';
+import { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { CurrentUser, Public, RequirePermissions } from '../common/decorators/access.decorators.js';
+import { PERMISSIONS } from '../common/access-control.js';
+import { SessionUserService } from '../auth/session-user.service.js';
+import { MEDIA_LIMITS } from '../shared/media/file-signature.js';
+import { uploadOptions } from '../shared/media/upload.js';
 import {
   ApproveDto,
   AvailabilityDto,
@@ -36,9 +36,9 @@ import {
   SuspendDto,
   UpdatePropertyDto,
   VersionDto,
-} from './dto/property.dto';
-import { PropertyMediaService } from './property-media.service';
-import { PropertiesService } from './properties.service';
+} from './dto/property.dto.js';
+import { PropertyMediaService } from './property-media.service.js';
+import { PropertiesService } from './properties.service.js';
 
 const propertyUpload = uploadOptions(MEDIA_LIMITS.videoMaxBytes);
 

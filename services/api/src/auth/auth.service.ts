@@ -9,21 +9,21 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
-import { AuditService } from '../shared/audit/audit.service';
+import { AuditService } from '../shared/audit/audit.service.js';
 import {
   generateNumericCode,
   generateOpaqueToken,
   hmacHex,
   safeEqualHex,
   sha256Hex,
-} from '../shared/crypto/tokens';
-import { hashPassword, verifyPassword } from '../shared/crypto/password';
-import { signJwt } from '../shared/crypto/jwt';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { RateLimitService } from '../shared/rate-limit/rate-limit.service';
-import { NotificationService } from '../shared/notifications/notification.service';
-import { toPublicUser, USER_WITH_ROLES_INCLUDE, PublicUser } from '../users/user.mapper';
-import type { RegisterDto, ResetPasswordDto, LoginDto } from './dto/auth.dto';
+} from '../shared/crypto/tokens.js';
+import { hashPassword, verifyPassword } from '../shared/crypto/password.js';
+import { signJwt } from '../shared/crypto/jwt.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { RateLimitService } from '../shared/rate-limit/rate-limit.service.js';
+import { NotificationService } from '../shared/notifications/notification.service.js';
+import { toPublicUser, USER_WITH_ROLES_INCLUDE, PublicUser } from '../users/user.mapper.js';
+import type { RegisterDto, ResetPasswordDto, LoginDto } from './dto/auth.dto.js';
 
 export interface RequestMeta {
   ip?: string;

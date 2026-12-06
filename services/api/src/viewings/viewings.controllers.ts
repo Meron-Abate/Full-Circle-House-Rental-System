@@ -12,11 +12,11 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { PaginationQueryDto } from '../shared/pagination/pagination';
-import { NoteDto } from '../renters/dto/renter.dto';
+import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators.js';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { PaginationQueryDto } from '../shared/pagination/pagination.js';
+import { NoteDto } from '../renters/dto/renter.dto.js';
 import {
   FeedbackDto,
   OutcomeDto,
@@ -25,8 +25,8 @@ import {
   RequestViewingDto,
   RespondViewingDto,
   ViewingQueueQueryDto,
-} from './dto/viewing.dto';
-import { ViewingsService } from './viewings.service';
+} from './dto/viewing.dto.js';
+import { ViewingsService } from './viewings.service.js';
 
 /** Renter side: request a viewing, see their viewings, cancel, and give feedback. */
 @ApiTags('viewings')

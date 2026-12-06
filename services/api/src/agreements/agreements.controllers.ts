@@ -20,12 +20,12 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { DOCUMENT_MAX_BYTES } from '../shared/media/file-signature';
-import { uploadOptions } from '../shared/media/upload';
-import { AgreementsService } from './agreements.service';
+import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators.js';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { DOCUMENT_MAX_BYTES } from '../shared/media/file-signature.js';
+import { uploadOptions } from '../shared/media/upload.js';
+import { AgreementsService } from './agreements.service.js';
 import {
   AttachmentKindDto,
   CancelAgreementDto,
@@ -36,7 +36,7 @@ import {
   PaymentDto,
   TermsDto,
   TypedNameDto,
-} from './dto/agreement.dto';
+} from './dto/agreement.dto.js';
 
 @ApiTags('negotiation')
 @ApiBearerAuth()

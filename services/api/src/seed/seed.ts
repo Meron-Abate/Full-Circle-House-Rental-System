@@ -1,8 +1,8 @@
 import type { PrismaClient } from '@prisma/client';
-import { PASSWORD_RULES } from '../auth/dto/auth.dto';
-import { hashPassword } from '../shared/crypto/password';
-import { PERMISSION_CATALOG, ROLE_CATALOG, permissionsForRole, ROLES } from '../common/access-control';
-import { AMENITY_CATALOG } from '../properties/amenity.catalog';
+import { PASSWORD_RULES } from '../auth/dto/auth.dto.js';
+import { hashPassword } from '../shared/crypto/password.js';
+import { PERMISSION_CATALOG, ROLE_CATALOG, permissionsForRole, ROLES } from '../common/access-control.js';
+import { AMENITY_CATALOG } from '../properties/amenity.catalog.js';
 
 export interface SeedReport {
   permissions: number;

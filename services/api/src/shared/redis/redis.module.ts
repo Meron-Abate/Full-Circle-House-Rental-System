@@ -1,7 +1,7 @@
 import { Global, Inject, Module, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
-import { redisOptions } from './redis-options';
+import { redisOptions } from './redis-options.js';
 
 export const REDIS_CLIENT = Symbol('REDIS_CLIENT');
 

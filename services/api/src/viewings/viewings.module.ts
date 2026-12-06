@@ -3,8 +3,8 @@ import {
   LandlordViewingsController,
   RenterViewingsController,
   StaffViewingsController,
-} from './viewings.controllers';
-import { ViewingsService } from './viewings.service';
+} from './viewings.controllers.js';
+import { ViewingsService } from './viewings.service.js';
 
 @Module({
   controllers: [RenterViewingsController, LandlordViewingsController, StaffViewingsController],

@@ -1,14 +1,14 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { AuthService } from '../auth/auth.service';
-import { hashPassword } from '../shared/crypto/password';
-import { AuditService } from '../shared/audit/audit.service';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { paginated, paginationArgs, Paginated } from '../shared/pagination/pagination';
-import { ROLE_CATALOG, ROLES, STAFF_ROLE_KEYS, RoleKey } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { PublicUser, toPublicUser, USER_WITH_ROLES_INCLUDE } from '../users/user.mapper';
-import type { CreateStaffDto, ListAuditQueryDto, ListUsersQueryDto } from './dto/admin.dto';
+import { AuthService } from '../auth/auth.service.js';
+import { hashPassword } from '../shared/crypto/password.js';
+import { AuditService } from '../shared/audit/audit.service.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { paginated, paginationArgs, Paginated } from '../shared/pagination/pagination.js';
+import { ROLE_CATALOG, ROLES, STAFF_ROLE_KEYS, RoleKey } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { PublicUser, toPublicUser, USER_WITH_ROLES_INCLUDE } from '../users/user.mapper.js';
+import type { CreateStaffDto, ListAuditQueryDto, ListUsersQueryDto } from './dto/admin.dto.js';
 
 export interface AdminContext {
   actor: AuthenticatedUser;

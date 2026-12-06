@@ -1,8 +1,8 @@
 import { Global, Inject, Module, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
-import { redisOptions } from '../redis/redis-options';
-import { QUEUE_SYSTEM } from './queue.constants';
+import { redisOptions } from '../redis/redis-options.js';
+import { QUEUE_SYSTEM } from './queue.constants.js';
 
 export const SYSTEM_QUEUE = Symbol('SYSTEM_QUEUE');
 

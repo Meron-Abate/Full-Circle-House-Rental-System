@@ -9,28 +9,28 @@ import {
 import { Prisma, RenterDocument, RenterPreference } from '@prisma/client';
 import { promises as fs } from 'node:fs';
 import type { Readable } from 'node:stream';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { AuditService } from '../shared/audit/audit.service';
-import { detectDocument, DOCUMENT_MAX_BYTES } from '../shared/media/file-signature';
-import { MediaStorageService } from '../shared/media/media-storage.service';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { paginated, paginationArgs, Paginated } from '../shared/pagination/pagination';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { AuditService } from '../shared/audit/audit.service.js';
+import { detectDocument, DOCUMENT_MAX_BYTES } from '../shared/media/file-signature.js';
+import { MediaStorageService } from '../shared/media/media-storage.service.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { paginated, paginationArgs, Paginated } from '../shared/pagination/pagination.js';
 import {
   PROPERTY_INCLUDE,
   PropertiesService,
   PropertyView,
   PropertyRecord,
-} from '../properties/properties.service';
-import { formatMinorAsEtb, parseEtbToMinor } from '../properties/money';
-import { RenterPrefs, matchProperty } from './matching.rules';
-import { passportCompleteness, PassportCompleteness } from './passport.rules';
+} from '../properties/properties.service.js';
+import { formatMinorAsEtb, parseEtbToMinor } from '../properties/money.js';
+import { RenterPrefs, matchProperty } from './matching.rules.js';
+import { passportCompleteness, PassportCompleteness } from './passport.rules.js';
 import type {
   DocumentDecisionDto,
   DocumentQueueQueryDto,
   RenterPreferencesDto,
   UpdateRenterProfileDto,
-} from './dto/renter.dto';
+} from './dto/renter.dto.js';
 
 const MAX_DOCUMENTS_PER_RENTER = 10;
 const IDENTITY_KINDS = ['IDENTITY_CARD', 'PASSPORT'];

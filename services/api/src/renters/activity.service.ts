@@ -6,16 +6,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ApplicationStatus as PrismaApplicationStatus, InquiryStatus, Prisma } from '@prisma/client';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { AuditService } from '../shared/audit/audit.service';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { RateLimitService } from '../shared/rate-limit/rate-limit.service';
-import { paginated, paginationArgs, Paginated } from '../shared/pagination/pagination';
-import { PROPERTY_INCLUDE, PropertiesService, PropertyRecord } from '../properties/properties.service';
-import { ApplicationAction, ApplicationStatus, isOpen, nextApplicationStatus } from './application.rules';
-import { PassportService } from './passport.service';
-import { firstName } from '../viewings/viewing.rules';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { AuditService } from '../shared/audit/audit.service.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
+import { RateLimitService } from '../shared/rate-limit/rate-limit.service.js';
+import { paginated, paginationArgs, Paginated } from '../shared/pagination/pagination.js';
+import { PROPERTY_INCLUDE, PropertiesService, PropertyRecord } from '../properties/properties.service.js';
+import { ApplicationAction, ApplicationStatus, isOpen, nextApplicationStatus } from './application.rules.js';
+import { PassportService } from './passport.service.js';
+import { firstName } from '../viewings/viewing.rules.js';
 import type {
   ApplicationQueueQueryDto,
   InquiryQueueQueryDto,
@@ -24,7 +24,7 @@ import type {
   NoteDto,
   StaffApplicationDto,
   StaffInquiryDto,
-} from './dto/renter.dto';
+} from './dto/renter.dto.js';
 
 const ACTIVITY_LIMIT_PER_DAY = 20;
 const DAY_SECONDS = 24 * 60 * 60;

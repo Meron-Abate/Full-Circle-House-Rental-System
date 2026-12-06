@@ -16,7 +16,7 @@
     "prisma:studio": "prisma studio",
     "test:watch": "node --import tsx --test --watch \"src/**/*.spec.ts\"",
     "db:seed": "tsx src/seed/run.ts",
-    "test:e2e": "node --require ts-node/register/transpile-only --test test/auth.e2e.ts test/properties.e2e.ts test/renters.e2e.ts test/viewings.e2e.ts test/agreements.e2e.ts"
+    "test:e2e": "node --import tsx --test test/auth.e2e.ts test/properties.e2e.ts test/renters.e2e.ts test/viewings.e2e.ts test/agreements.e2e.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
@@ -52,5 +52,6 @@
     "tsconfig-paths": "^4.2.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
-  }
+  },
+  "type": "module"
 }

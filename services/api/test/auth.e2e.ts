@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 
-const API_ROOT = path.resolve(__dirname, '..');
+const API_ROOT = path.resolve(import.meta.dirname, '..');
 const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://hrp:hrp_dev_password@127.0.0.1:5434/hrp_test?schema=public';
 const ADMIN_EMAIL = 'admin-e2e@example.com';
@@ -39,7 +39,7 @@ type Json = Record<string, any>;
 
 let app: INestApplication;
 let baseUrl: string;
-let outbox: typeof import('../src/shared/notifications/notification.service').memoryOutbox;
+let outbox: typeof import('../src/shared/notifications/notification.service.js').memoryOutbox;
 let prismaForSetup: import('@prisma/client').PrismaClient;
 
 async function call(
@@ -89,15 +89,15 @@ async function setup(): Promise<void> {
     shell: true,
   });
 
-  const { createPrismaClient } = await import('../src/shared/prisma/client');
-  const { runSeed } = await import('../src/seed/seed');
+  const { createPrismaClient } = await import('../src/shared/prisma/client.js');
+  const { runSeed } = await import('../src/seed/seed.js');
   prismaForSetup = createPrismaClient(TEST_DATABASE_URL);
   await runSeed(prismaForSetup, { bootstrapEmail: ADMIN_EMAIL, bootstrapPassword: ADMIN_PASSWORD });
 
   const { NestFactory } = await import('@nestjs/core');
-  const { AppModule } = await import('../src/app.module');
-  const { configureApp } = await import('../src/app.setup');
-  const notif = await import('../src/shared/notifications/notification.service');
+  const { AppModule } = await import('../src/app.module.js');
+  const { configureApp } = await import('../src/app.setup.js');
+  const notif = await import('../src/shared/notifications/notification.service.js');
   outbox = notif.memoryOutbox;
 
   app = await NestFactory.create(AppModule, { logger: false });

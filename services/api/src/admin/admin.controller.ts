@@ -1,17 +1,17 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { AdminService } from './admin.service';
+import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators.js';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { AdminService } from './admin.service.js';
 import {
   CreateStaffDto,
   ListAuditQueryDto,
   ListUsersQueryDto,
   UpdateUserRolesDto,
   UpdateUserStatusDto,
-} from './dto/admin.dto';
+} from './dto/admin.dto.js';
 
 @ApiTags('admin')
 @ApiBearerAuth()

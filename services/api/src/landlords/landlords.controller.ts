@@ -2,10 +2,10 @@ import { Body, Controller, Get, Patch } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { Length, IsString } from 'class-validator';
-import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators';
-import { PERMISSIONS } from '../common/access-control';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { PrismaService } from '../shared/prisma/prisma.service';
+import { CurrentUser, RequirePermissions } from '../common/decorators/access.decorators.js';
+import { PERMISSIONS } from '../common/access-control.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { PrismaService } from '../shared/prisma/prisma.service.js';
 
 export class LandlordProfileDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))

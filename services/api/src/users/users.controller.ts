@@ -3,10 +3,10 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { IsOptional, IsString, Length, Matches } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { CurrentUser } from '../common/decorators/access.decorators';
-import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { ETHIOPIAN_MOBILE_PATTERN } from '../auth/dto/auth.dto';
-import { UsersService } from './users.service';
+import { CurrentUser } from '../common/decorators/access.decorators.js';
+import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
+import { ETHIOPIAN_MOBILE_PATTERN } from '../auth/dto/auth.dto.js';
+import { UsersService } from './users.service.js';
 
 export class UpdateMeDto {
   @ApiPropertyOptional()

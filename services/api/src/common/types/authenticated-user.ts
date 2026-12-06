@@ -1,4 +1,4 @@
-import type { PermissionKey, RoleKey } from '../access-control';
+import type { PermissionKey, RoleKey } from '../access-control.js';
 
 /** The caller as resolved from a valid access token on every request. */
 export interface AuthenticatedUser {

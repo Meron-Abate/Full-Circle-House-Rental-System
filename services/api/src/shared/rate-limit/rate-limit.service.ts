@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
-import { REDIS_CLIENT } from '../redis/redis.module';
-import { sha256Hex } from '../crypto/tokens';
+import { REDIS_CLIENT } from '../redis/redis.module.js';
+import { sha256Hex } from '../crypto/tokens.js';
 
 /**
  * Fixed-window counters in Redis. Keys are hashed so that emails and IP
